@@ -2,6 +2,23 @@
 
 All notable changes to `spatie/laravel-activitylog` will be documented in this file
 
+## 5.1.6 - 2026-11-30
+
+### What changed
+
+- Add the missing buffer option to the installation guide config example.
+- Document buffer.enabled and group default_except_attributes with the other new config keys in the upgrade guide.
+
+### Compatibility and release scope
+
+This docs-only patch backports the applicable changes from #1486 onto 5.1.5. PHP ^8.4 and Laravel ^12.0 || ^13.0 support are unchanged. No runtime code, dependencies, or configuration defaults changed.
+
+The Laravel 13.32 requirement correction in #1486 applies to main only and is intentionally excluded from this release, along with all other unreleased main changes.
+
+Thanks to @shalinidevi-dev for https://github.com/spatie/laravel-activitylog/pull/1486.
+
+**Full changelog**: https://github.com/spatie/laravel-activitylog/compare/5.1.5...5.1.6
+
 ## 5.1.5 - 2026-11-13
 
 ### What changed
