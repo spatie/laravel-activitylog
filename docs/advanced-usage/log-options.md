@@ -177,14 +177,14 @@ public function logEmptyChanges(): LogOptions;
 /**
  * Customize log name.
  */
-public function useLogName(string $logName): LogOptions;
+public function useLogName(BackedEnum|string|null $logName): LogOptions;
 ```
 
 ### useAttributeRawValues
 
 ```php
 /**
- * Skip using mutators for these attributes when logged.
+ * Log the raw stored value of these attributes, skipping their casts and accessors.
  */
 public function useAttributeRawValues(array $attributes): LogOptions;
 ```
