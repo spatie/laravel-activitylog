@@ -72,6 +72,48 @@ $lastActivity->getProperty('key'); //returns 'value'
 Activity::where('properties->key', 'value')->get(); // get all activity where the `key` custom property is 'value'
 ```
 
+To add a single property, use `withProperty()`:
+
+```php
+activity()
+   ->performedOn($someContentModel)
+   ->withProperty('key', 'value')
+   ->withProperty('another_key', 'another value')
+   ->log('edited');
+```
+
+`withProperties()` replaces any properties that were already set on the activity, while `withProperty()` adds or overwrites one key. If you combine them, call `withProperties()` first:
+
+```php
+activity()
+   ->withProperty('a', 1)
+   ->withProperties(['b' => 2]) // replaces 'a'
+   ->withProperty('c', 3)
+   ->log('edited');
+
+$lastActivity->properties; // ['b' => 2, 'c' => 3]
+```
+
+## Setting attribute changes
+
+When you [log model events](/docs/laravel-activitylog/v5/advanced-usage/logging-model-events), the package stores the old and new attribute values in `attribute_changes` for you. If you log an activity manually and want to record changes in the same format, use `withChanges()`:
+
+```php
+activity()
+   ->performedOn($someContentModel)
+   ->withChanges([
+       'attributes' => ['status' => 'published'],
+       'old' => ['status' => 'draft'],
+   ])
+   ->log('status changed');
+
+$lastActivity = Activity::all()->last();
+
+$lastActivity->attribute_changes; // collection with the 'attributes' and 'old' arrays
+```
+
+Like `withProperties()`, `withChanges()` replaces any changes that were already set on the activity.
+
 ## Setting custom created date
 
 You can set a custom activity `created_at` date time by using `createdAt()`

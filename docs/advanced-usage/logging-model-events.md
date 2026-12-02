@@ -219,14 +219,14 @@ class NewsItem extends Model
     {
         return LogOptions::defaults()
         ->logOnly(['name', 'text'])
-        ->dontLogIfAttributesChangedOnly(['text']);
+        ->dontLogIfAttributesChangedOnly(['text', 'updated_at']);
     }
 }
 ```
 
 Changing only `text` will not trigger an activity log. If both `name` and `text` change, the activity will still be logged (and both attributes will appear in the changes).
 
-By default the `updated_at` attribute is _not_ ignored and will still trigger logging. You can add the `updated_at` attribute to the `->dontLogIfAttributesChangedOnly()` array to override this behavior.
+The example also lists `updated_at`, because the `updated_at` attribute is _not_ ignored by default. On a model with timestamps, every update also changes `updated_at`, so changing only `text` would still trigger logging if `updated_at` were not in the list. You can leave it out when the model doesn't use timestamps (`$timestamps = false`).
 
 ## Logging only the changed attributes
 
