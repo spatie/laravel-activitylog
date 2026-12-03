@@ -3,6 +3,7 @@
 namespace Spatie\Activitylog\Actions;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Support\Config;
 
@@ -24,8 +25,10 @@ class CleanActivityLogAction
     {
         $activity = Config::activityModelInstance();
 
+        $createdAtColumn = $activity instanceof Model ? $activity->getCreatedAtColumn() : null;
+
         return $activity::query()
-            ->where('created_at', '<', $cutOffDate)
+            ->where($createdAtColumn ?? 'created_at', '<', $cutOffDate)
             ->when($logName !== null, function (Builder $query) use ($logName) {
                 $query->inLog($logName);
             })
