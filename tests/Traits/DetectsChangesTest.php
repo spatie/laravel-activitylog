@@ -556,6 +556,30 @@ it('can store the changes when saving including multi level related model', func
     $this->assertEquals($expectedChanges, $this->getLastActivity()->attribute_changes->toArray());
 });
 
+it('can store an empty intermediate relation of a multi level related attribute', function () {
+    $articleClass = new class extends Article
+    {
+        use LogsActivity;
+
+        public function getActivitylogOptions(): LogOptions
+        {
+            return LogOptions::defaults()
+                ->logOnly(['name', 'user.latestArticle.name']);
+        }
+    };
+
+    $articleClass::create(['name' => 'article without a user']);
+
+    $expectedChanges = [
+        'attributes' => [
+            'name' => 'article without a user',
+            'user.latestArticle.name' => null,
+        ],
+    ];
+
+    $this->assertEquals($expectedChanges, $this->getLastActivity()->attribute_changes->toArray());
+});
+
 it('will store no changes when not logging attributes', function () {
     $articleClass = new class extends Article
     {
