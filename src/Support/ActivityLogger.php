@@ -128,7 +128,11 @@ class ActivityLogger
 
     public function createdAt(DateTimeInterface $dateTime): static
     {
-        $this->getActivity()->created_at = Carbon::instance($dateTime);
+        $activity = $this->getActivity();
+
+        if ($activity instanceof Model) {
+            $activity->setAttribute($activity->getCreatedAtColumn() ?? 'created_at', Carbon::instance($dateTime));
+        }
 
         return $this;
     }

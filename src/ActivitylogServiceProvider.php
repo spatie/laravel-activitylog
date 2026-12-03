@@ -2,6 +2,7 @@
 
 namespace Spatie\Activitylog;
 
+use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
 use Spatie\Activitylog\Support\ActivityBuffer;
@@ -47,7 +48,7 @@ class ActivitylogServiceProvider extends PackageServiceProvider
         $this->app->terminating(fn () => app(ActivityBuffer::class)->flush());
 
         $this->app['events']->listen(
-            [JobProcessed::class, JobFailed::class],
+            [JobProcessed::class, JobFailed::class, JobExceptionOccurred::class],
             fn () => app(ActivityBuffer::class)->flush(),
         );
 
