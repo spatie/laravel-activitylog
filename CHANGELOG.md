@@ -2,6 +2,21 @@
 
 All notable changes to `spatie/laravel-activitylog` will be documented in this file
 
+## 5.1.7 - 2026-12-07
+
+### What changed
+
+- Fix a TypeError when an intermediate relation in a logged nested attribute is empty. The value is now logged as null under its full attribute path. Thanks to @shalinidevi-dev for #1488.
+- Add a regression test for saving a model with an empty intermediate relation.
+
+### Compatibility
+
+This patch backports only #1488 onto 5.1.6. PHP ^8.4 and Laravel ^12.0 || ^13.0 support are unchanged. Unreleased main changes, including its Laravel 13.32 requirement, are not included.
+
+All 10 release-branch checks passed, including the PHP 8.4/8.5 and Laravel 12/13 test matrix, Pint and PHPStan.
+
+**Full changelog**: https://github.com/spatie/laravel-activitylog/compare/5.1.6...5.1.7
+
 ## 5.1.6 - 2026-11-30
 
 ### What changed
