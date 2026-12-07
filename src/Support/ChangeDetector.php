@@ -5,6 +5,7 @@ namespace Spatie\Activitylog\Support;
 use Carbon\CarbonInterval;
 use DateInterval;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
 
 class ChangeDetector
@@ -17,13 +18,14 @@ class ChangeDetector
         $path = [];
         $relatedModel = $model;
 
-        foreach ($segments as $segment) {
+        foreach ($segments as $index => $segment) {
             $relationName = static::resolveRelationName($relatedModel, $segment);
             $path[] = $relationName;
             $relatedModel = $relatedModel->$relationName ?? $relatedModel->$relationName();
 
-            if (is_null($relatedModel)) {
-                $path[] = $relatedAttribute;
+            // An empty relation falls back to the relation instance above.
+            if (is_null($relatedModel) || $relatedModel instanceof Relation) {
+                $path = [...$path, ...array_slice($segments, $index + 1), $relatedAttribute];
 
                 return [implode('.', $path) => null];
             }
