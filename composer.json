@@ -42,7 +42,8 @@
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.29",
         "orchestra/testbench": "^11.0",
-        "pestphp/pest": "^5.3.5"
+        "pestphp/pest": "^5.3.5",
+        "spatie/laravel-translatable": "^6.0"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

@@ -16,6 +16,8 @@ class LogOptions
 
     public bool $logOnlyDirty = false;
 
+    public bool $logOnlyDirtyTranslations = false;
+
     public bool $logUnguarded = false;
 
     public array $logAttributes = [];
@@ -80,6 +82,18 @@ class LogOptions
     public function logOnlyDirty(): self
     {
         $this->logOnlyDirty = true;
+
+        return $this;
+    }
+
+    /**
+     * Like logOnlyDirty(), but also limits translatable attributes to the locales
+     * that changed. Requires the LogsTranslatableActivity trait on the model.
+     */
+    public function logOnlyDirtyTranslations(): self
+    {
+        $this->logOnlyDirty = true;
+        $this->logOnlyDirtyTranslations = true;
 
         return $this;
     }

@@ -48,6 +48,8 @@ public bool $logFillable = false;
 
 public bool $logOnlyDirty = false;
 
+public bool $logOnlyDirtyTranslations = false;
+
 public bool $logUnguarded = false;
 
 public array $logAttributes = [];
@@ -122,6 +124,18 @@ public function dontLogFillable(): LogOptions;
  */
 public function logOnlyDirty(): LogOptions;
 ```
+
+### logOnlyDirtyTranslations
+
+```php
+/**
+ * Like logOnlyDirty(), but also limits translatable attributes to the locales
+ * that changed.
+ */
+public function logOnlyDirtyTranslations(): LogOptions;
+```
+
+This only affects models that use the `LogsTranslatableActivity` trait. See [logging translatable models](/docs/laravel-activitylog/v5/advanced-usage/logging-translatable-models#content-logging-only-the-translations-that-changed).
 
 ### logOnly
 
