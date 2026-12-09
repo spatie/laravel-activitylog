@@ -1,6 +1,8 @@
 <?php
 
 use Carbon\Carbon;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 use Spatie\Activitylog\Models\Activity;
 
 beforeEach(function () {
@@ -122,3 +124,26 @@ it('does not clean the activity log when days option value is invalid', function
     0,
     -1,
 ]);
+
+it('respects a renamed created at column when logging and cleaning', function () {
+    Schema::table('activity_log', function (Blueprint $table) {
+        $table->renameColumn('created_at', 'logged_at');
+    });
+
+    $activityClass = new class extends Activity
+    {
+        public const CREATED_AT = 'logged_at';
+    };
+
+    config(['activitylog.activity_model' => $activityClass::class]);
+
+    activity()->createdAt(Carbon::now()->subDays(60))->log('old');
+    activity()->log('recent');
+
+    expect($activityClass::orderBy('id')->first()->logged_at->toDateString())
+        ->toBe(Carbon::now()->subDays(60)->toDateString());
+
+    Artisan::call('activitylog:clean');
+
+    expect($activityClass::pluck('description')->all())->toBe(['recent']);
+});

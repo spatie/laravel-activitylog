@@ -51,6 +51,11 @@ class ActivityBuffer
     /** @return array<string, mixed> */
     protected function prepareForInsert(Model $activity): array
     {
+        // A bulk insert skips Eloquent, which would otherwise generate these.
+        if ($activity->usesUniqueIds()) {
+            $activity->setUniqueIds();
+        }
+
         if ($activity->usesTimestamps()) {
             $activity->updateTimestamps();
         }
