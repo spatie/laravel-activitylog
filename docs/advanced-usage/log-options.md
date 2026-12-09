@@ -177,17 +177,19 @@ public function logEmptyChanges(): LogOptions;
 /**
  * Customize log name.
  */
-public function useLogName(string $logName): LogOptions;
+public function useLogName(BackedEnum|string|null $logName): LogOptions;
 ```
 
 ### useAttributeRawValues
 
 ```php
 /**
- * Skip using mutators for these attributes when logged.
+ * Read these attributes directly from the model's raw attributes, bypassing accessors and casts.
  */
 public function useAttributeRawValues(array $attributes): LogOptions;
 ```
+
+The package still applies its normal date formatting before storing the changes.
 
 ### setDescriptionForEvent
 
