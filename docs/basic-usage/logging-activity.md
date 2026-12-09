@@ -91,7 +91,9 @@ activity()
    ->withProperty('c', 3)
    ->log('edited');
 
-$lastActivity->properties; // ['b' => 2, 'c' => 3]
+$lastActivity = Activity::all()->last();
+
+$lastActivity->properties->all(); // ['b' => 2, 'c' => 3]
 ```
 
 ## Setting attribute changes

@@ -226,7 +226,7 @@ class NewsItem extends Model
 
 Changing only `text` will not trigger an activity log. If both `name` and `text` change, the activity will still be logged (and both attributes will appear in the changes).
 
-The example also lists `updated_at`, because the `updated_at` attribute is _not_ ignored by default. On a model with timestamps, every update also changes `updated_at`, so changing only `text` would still trigger logging if `updated_at` were not in the list. You can leave it out when the model doesn't use timestamps (`$timestamps = false`).
+The example also lists `updated_at`, because the `updated_at` attribute is _not_ ignored by default. On a model with timestamps, an update can also change `updated_at`. When that happens, changing only `text` would still trigger logging if `updated_at` were not in the list. You can leave it out when the model doesn't use timestamps (`$timestamps = false`).
 
 ## Logging only the changed attributes
 

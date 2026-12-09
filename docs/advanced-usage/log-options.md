@@ -184,10 +184,12 @@ public function useLogName(BackedEnum|string|null $logName): LogOptions;
 
 ```php
 /**
- * Log the raw stored value of these attributes, skipping their casts and accessors.
+ * Read these attributes directly from the model's raw attributes, bypassing accessors and casts.
  */
 public function useAttributeRawValues(array $attributes): LogOptions;
 ```
+
+The package still applies its normal date formatting before storing the changes.
 
 ### setDescriptionForEvent
 

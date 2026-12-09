@@ -28,17 +28,22 @@ class CustomLogActivityAction extends LogActivityAction
     protected function save(Model $activity): void
     {
         // Example: queue the insert instead of saving synchronously
-        $activity->updateTimestamps();
+        if ($activity->usesTimestamps()) {
+            $activity->updateTimestamps();
+        }
 
         $model = $activity::class;
+        $connection = $activity->getConnectionName();
         $attributes = $activity->getAttributes();
 
-        dispatch(fn () => $model::query()->insert($attributes));
+        dispatch(fn () => $model::on($connection)->insert($attributes));
     }
 }
 ```
 
-Don't capture `$activity` itself in the closure. It hasn't been saved yet, so it has no key, and Laravel restores models that a queued closure captured by their key. The job is then discarded without an error and the activity is lost. Pass the model class and its attributes instead, as above. `updateTimestamps()` is called first because `insert()` doesn't set the timestamps for you. As with [buffering](/docs/laravel-activitylog/v5/advanced-usage/buffering), the activity has no ID until the queued insert has run.
+Don't capture `$activity` itself in the closure. Laravel restores models captured by queued closures from the database using their keys. An unsaved activity has no database row to restore, so Laravel discards the job and the activity is lost. Pass the model class, connection name, and raw attributes instead, as above. `updateTimestamps()` is called first when timestamps are enabled because `insert()` doesn't set them for you.
+
+Use an asynchronous queue connection to move the insert to a worker. This override bypasses the activity buffer and Eloquent's saving and creating events. The activity returned by `log()` remains unsaved and has no generated ID, even after the worker inserts the row.
 
 Then register it in the config:
 
