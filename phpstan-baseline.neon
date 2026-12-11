@@ -55,10 +55,22 @@ parameters:
 			path: src/Models/Concerns/HasActivity.php
 
 		-
+			message: '#^Trait Spatie\\Activitylog\\Models\\Concerns\\HasTranslatableActivity is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: src/Models/Concerns/HasTranslatableActivity.php
+
+		-
 			message: '#^Trait Spatie\\Activitylog\\Models\\Concerns\\LogsActivity is used zero times and is not analysed\.$#'
 			identifier: trait.unused
 			count: 1
 			path: src/Models/Concerns/LogsActivity.php
+
+		-
+			message: '#^Trait Spatie\\Activitylog\\Models\\Concerns\\LogsTranslatableActivity is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: src/Models/Concerns/LogsTranslatableActivity.php
 
 		-
 			message: '#^Access to an undefined property Spatie\\Activitylog\\Contracts\\Activity\:\:\$attribute_changes\.$#'

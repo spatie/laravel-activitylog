@@ -42,6 +42,8 @@ class NewsItem extends Model
 
 Note that we start from sensible defaults, but any of them can be overridden as needed by chaining fluent methods. Review the `Spatie\Activitylog\Support\LogOptions` class for a full list of supported options.
 
+If your model uses spatie/laravel-translatable, see [logging translatable models](/docs/laravel-activitylog/v5/advanced-usage/logging-translatable-models).
+
 ## Basics of Logging Configuration
 
 If you want to log changes to all the `$fillable` attributes of the model, you can chain `->logFillable()` on the `LogOptions` class.
