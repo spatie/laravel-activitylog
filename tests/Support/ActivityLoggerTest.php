@@ -683,3 +683,26 @@ it('can query by log name using multiple backed enums', function () {
     expect(Activity::inLog(StringBackedEnum::Published, StringBackedEnum::Draft)->get())->toHaveCount(2)
         ->and(Activity::inLog([StringBackedEnum::Published, 'other-log'])->get())->toHaveCount(2);
 });
+
+it('replaces backed enum placeholders with their value', function () {
+    $articleClass = new class extends Article
+    {
+        protected $table = 'articles';
+
+        protected $casts = ['status' => StringBackedEnum::class];
+    };
+
+    $article = $articleClass::create(['status' => StringBackedEnum::Draft]);
+
+    $activity = activity()->performedOn($article)->log('Status is :subject.status');
+
+    expect($activity->description)->toBe('Status is draft');
+});
+
+it('leaves placeholders that cannot be converted to a string untouched', function () {
+    $activity = activity()
+        ->withProperties(['tags' => ['a', 'b']])
+        ->log('Tags :properties.tags');
+
+    expect($activity->description)->toBe('Tags :properties.tags');
+});
