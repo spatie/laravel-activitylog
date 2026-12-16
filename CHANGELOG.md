@@ -2,6 +2,26 @@
 
 All notable changes to `spatie/laravel-activitylog` will be documented in this file
 
+## 5.1.8 - 2026-12-16
+
+### What changed
+
+- Fix description placeholders for backed enums and leave values that cannot be converted to strings untouched.
+- Respect a custom activity model's renamed creation timestamp when logging and cleaning old activities.
+- Generate unique IDs for buffered activity models using Eloquent's unique ID traits.
+- Flush buffered activities when a queued job throws, including attempts that will be retried.
+- Read old related attribute values from the subject model's database connection.
+
+Thanks to @shalinidevi-dev for [#1489](https://github.com/spatie/laravel-activitylog/pull/1489), including regression tests for each fix.
+
+### Compatibility and release scope
+
+This patch contains only #1489, backported onto 5.1.7. PHP ^8.4 and Laravel ^12.0 || ^13.0 support are unchanged. The transaction deferral from #1476 and the Laravel ^13.32 requirement remain unreleased on main.
+
+All 10 release-branch checks passed, including the PHP 8.4/8.5 and Laravel 12/13 test matrix, Pint and PHPStan.
+
+**Full changelog**: https://github.com/spatie/laravel-activitylog/compare/5.1.7...5.1.8
+
 ## 5.1.7 - 2026-12-07
 
 ### What changed
@@ -120,14 +140,14 @@ Restores Laravel 12 support, which 5.1.0 dropped unintentionally.
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 2.5.0 to 3.0.0 by @dependabot[bot] in https://github.com/spatie/laravel-activitylog/pull/1454
-* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot[bot] in https://github.com/spatie/laravel-activitylog/pull/1457
+* Bump dependabot/fetch-metadata from 2.5.0 to 3.0.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-activitylog/pull/1454
+* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-activitylog/pull/1457
 * Optimize migration snippet to target only affected rows using JSON queries by @msonowal in https://github.com/spatie/laravel-activitylog/pull/1455
-* Bump actions/checkout from 3 to 7 by @dependabot[bot] in https://github.com/spatie/laravel-activitylog/pull/1462
-* Bump stefanzweifel/git-auto-commit-action from 5.2.0 to 7.2.0 by @dependabot[bot] in https://github.com/spatie/laravel-activitylog/pull/1463
+* Bump actions/checkout from 3 to 7 by @dependabot\[bot\] in https://github.com/spatie/laravel-activitylog/pull/1462
+* Bump stefanzweifel/git-auto-commit-action from 5.2.0 to 7.2.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-activitylog/pull/1463
 * Fix outdated docs subdomain links in requirements by @lazerg in https://github.com/spatie/laravel-activitylog/pull/1466
 * Fix composer.json homepage to point at this repository by @ademola-emmanuel in https://github.com/spatie/laravel-activitylog/pull/1467
-* Update pestphp/pest requirement from ^4.0 to ^5.0 by @dependabot[bot] in https://github.com/spatie/laravel-activitylog/pull/1468
+* Update pestphp/pest requirement from ^4.0 to ^5.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-activitylog/pull/1468
 * Add BackedEnum support for log name by @alexanderkroneis in https://github.com/spatie/laravel-activitylog/pull/1461
 
 ### New Contributors
@@ -163,7 +183,7 @@ Restores Laravel 12 support, which 5.1.0 dropped unintentionally.
 
 ### What's Changed
 
-* Bump actions/stale from 9.1.0 to 10.2.0 by @dependabot[bot] in https://github.com/spatie/laravel-activitylog/pull/1446
+* Bump actions/stale from 9.1.0 to 10.2.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-activitylog/pull/1446
 * Fix activitylog cleanup to require integer days input by @sandeep728 in https://github.com/spatie/laravel-activitylog/pull/1448
 
 ### New Contributors
@@ -183,7 +203,7 @@ Restores Laravel 12 support, which 5.1.0 dropped unintentionally.
 ### What's Changed
 
 * Update issue template by @AlexVanderbist in https://github.com/spatie/laravel-activitylog/pull/1410
-* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot[bot] in https://github.com/spatie/laravel-activitylog/pull/1437
+* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-activitylog/pull/1437
 * Fix issue where activity is `null` by @rojtjo in https://github.com/spatie/laravel-activitylog/pull/1439
 * fix logUnguarded() to respect Model::unguard() by @freekmurze in https://github.com/spatie/laravel-activitylog/pull/1444
 * check for empty logs after pipeline runs by @freekmurze in https://github.com/spatie/laravel-activitylog/pull/1443
