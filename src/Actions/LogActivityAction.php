@@ -2,11 +2,13 @@
 
 namespace Spatie\Activitylog\Actions;
 
+use BackedEnum;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Contracts\Activity;
 use Spatie\Activitylog\Support\ActivityBuffer;
+use Stringable;
 
 class LogActivityAction
 {
@@ -102,7 +104,13 @@ class LogActivityAction
                 return $match;
             }
 
-            return data_get($attributeValue, $propertyName, $match);
+            $value = data_get($attributeValue, $propertyName, $match);
+
+            return match (true) {
+                $value instanceof BackedEnum => (string) $value->value,
+                $value === null, is_scalar($value), $value instanceof Stringable => (string) $value,
+                default => $match,
+            };
         }, $description);
     }
 }

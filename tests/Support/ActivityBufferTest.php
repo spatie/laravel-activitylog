@@ -1,8 +1,13 @@
 <?php
 
+use Illuminate\Contracts\Queue\Job;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Spatie\Activitylog\ActivitylogServiceProvider;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Support\ActivityBuffer;
 use Spatie\Activitylog\Test\Models\ActivityWithoutUpdatedAt;
@@ -11,6 +16,16 @@ use Spatie\Activitylog\Test\Models\User;
 
 beforeEach(function () {
     config(['activitylog.buffer.enabled' => true]);
+});
+
+it('flushes the buffer when a queued job throws an exception', function () {
+    (new ActivitylogServiceProvider(app()))->packageBooted();
+
+    activity()->log('logged before the job threw');
+
+    event(new JobExceptionOccurred('database', Mockery::mock(Job::class), new RuntimeException));
+
+    expect(Activity::pluck('description')->all())->toBe(['logged before the job threw']);
 });
 
 it('buffers activities instead of saving them immediately', function () {
@@ -297,4 +312,34 @@ it('preserves explicitly null timestamps when flushing', function () {
         'created_at' => null,
         'updated_at' => null,
     ]);
+});
+
+it('flushes an activity model that uses unique ids', function () {
+    Schema::drop('activity_log');
+    Schema::create('activity_log', function (Blueprint $table) {
+        $table->uuid('id')->primary();
+        $table->string('log_name')->nullable();
+        $table->text('description');
+        $table->nullableMorphs('subject', 'subject');
+        $table->string('event')->nullable();
+        $table->nullableMorphs('causer', 'causer');
+        $table->json('attribute_changes')->nullable();
+        $table->json('properties')->nullable();
+        $table->timestamps();
+    });
+
+    $activityClass = new class extends Activity
+    {
+        use HasUuids;
+    };
+
+    config(['activitylog.activity_model' => $activityClass::class]);
+
+    activity()->log('first');
+    activity()->log('second');
+
+    app(ActivityBuffer::class)->flush();
+
+    expect($activityClass::count())->toBe(2)
+        ->and($activityClass::pluck('id')->every(fn (string $id) => Str::isUuid($id)))->toBeTrue();
 });

@@ -2,7 +2,10 @@
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
@@ -690,4 +693,40 @@ it('logs string backed enum casted attribute', function () {
     $this->assertSame('draft', $this->getLastActivity()->attribute_changes['attributes']['status']);
     $this->assertEquals('created', $this->getLastActivity()->description);
     $this->assertEquals('created', $this->getLastActivity()->event);
+});
+
+it('reads old related values from the connection of the subject', function () {
+    config(['database.connections.second' => ['driver' => 'sqlite', 'database' => ':memory:']]);
+
+    foreach (['users', 'articles'] as $tableName) {
+        Schema::connection('second')->create($tableName, function (Blueprint $table) {
+            $table->increments('id');
+            $table->string('name')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    // The default connection also has users with the ids 1 and 2.
+    DB::connection('second')->table('users')->insert([['id' => 1, 'name' => 'Alice'], ['id' => 2, 'name' => 'Bob']]);
+    DB::connection('second')->table('articles')->insert(['id' => 1, 'name' => 'article', 'user_id' => 1]);
+
+    $articleClass = new class extends Article
+    {
+        use LogsActivity;
+
+        protected $table = 'articles';
+
+        public function getActivitylogOptions(): LogOptions
+        {
+            return LogOptions::defaults()->logOnly(['user.name']);
+        }
+    };
+
+    $articleClass::on('second')->find(1)->update(['user_id' => 2]);
+
+    expect($this->getLastActivity()->attribute_changes->toArray())->toBe([
+        'attributes' => ['user.name' => 'Bob'],
+        'old' => ['user.name' => 'Alice'],
+    ]);
 });
