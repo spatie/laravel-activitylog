@@ -88,6 +88,10 @@ class ChangeDetector
             return CarbonInterval::make($new)->equalTo($old) ? 0 : 1;
         }
 
+        if (is_string($new) && is_string($old)) {
+            return strcmp($new, $old);
+        }
+
         return $new <=> $old;
     }
 }
