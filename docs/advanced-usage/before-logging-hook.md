@@ -51,18 +51,27 @@ Schema::table('activity_log', function (Blueprint $table) {
 });
 ```
 
-**2. Register the hook:**
+**2. Register a scoped identifier and the hook:**
 
 ```php
+use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Facades\Activity;
 
-// In your AppServiceProvider::boot()
-$batchUuid = (string) Str::uuid();
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->scoped('activitylog.request_batch_uuid', fn () => (string) Str::uuid());
+    }
 
-Activity::beforeLogging(function ($activity) use ($batchUuid) {
-    $activity->batch_uuid = $batchUuid;
-});
+    public function boot(): void
+    {
+        Activity::beforeLogging(function ($activity) {
+            $activity->batch_uuid = app('activitylog.request_batch_uuid');
+        });
+    }
+}
 ```
 
-All activities logged during the request will share the same `batch_uuid`.
+All activities logged during the same request or queue job will share the same `batch_uuid`. The scoped binding is resolved inside the hook, so Laravel can provide a new value for the next lifecycle in an Octane or queue worker. Generating the UUID in `boot` would capture one value for the lifetime of that worker.
