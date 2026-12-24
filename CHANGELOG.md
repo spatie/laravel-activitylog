@@ -2,6 +2,19 @@
 
 All notable changes to `spatie/laravel-activitylog` will be documented in this file
 
+## 5.1.9 - 2026-12-24
+
+### Fixed
+
+- Log changes between distinct numeric strings, such as a code changing from `'001'` to `'01'`, when logging dirty attributes. Mixed numeric types retain their existing comparison behavior.
+- Cover saved model changes, unchanged neighboring attributes, and database string conversion.
+
+Thanks to @TosunDebug for [#1495](https://github.com/spatie/laravel-activitylog/pull/1495).
+
+This patch contains only #1495 and this changelog, based on 5.1.8. PHP `^8.4` and Laravel `^12.0|^13.0` requirements are unchanged. Other unreleased runtime changes on main are excluded.
+
+**Full changelog**: https://github.com/spatie/laravel-activitylog/compare/5.1.8...5.1.9
+
 ## 5.1.2 - 2026-10-19
 
 ### What changed
