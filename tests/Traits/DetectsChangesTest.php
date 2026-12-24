@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\ChangeDetector;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\Activitylog\Test\Casts\IntervalCasts;
 use Spatie\Activitylog\Test\Models\Article;
@@ -283,6 +284,56 @@ it('can store dirty changes for swapping values', function () {
 
     $this->assertEquals($expectedChanges, $this->getLastActivity()->attribute_changes->toArray());
 });
+
+it('can store changes between different numeric strings', function (string $old, string $new) {
+    $article = createDirtyArticle();
+    $article->update(['name' => $old, 'text' => $old]);
+
+    $article->name = $new;
+
+    $this->assertTrue($article->isDirty('name'));
+    $this->assertFalse($article->isDirty('text'));
+
+    $article->save();
+
+    $this->assertSame($new, $article->fresh()->name);
+    $this->assertCount(3, Activity::all());
+    $this->assertSame([
+        'attributes' => ['name' => $new],
+        'old' => ['name' => $old],
+    ], $this->getLastActivity()->attribute_changes->toArray());
+})->with([
+    'leading zeroes' => ['001', '01'],
+    'decimal notation' => ['1.0', '1'],
+    'exponent notation' => ['1e2', '100'],
+]);
+
+it('does not log numeric values returned as strings by the database', function () {
+    $article = createDirtyArticle();
+    $article->update(['name' => 3, 'text' => 'before']);
+
+    $this->assertSame(3, $article->name);
+    $this->assertSame('3', $article->fresh()->name);
+
+    $article->text = 'after';
+    $article->save();
+
+    $this->assertSame([
+        'attributes' => ['text' => 'after'],
+        'old' => ['text' => 'before'],
+    ], $this->getLastActivity()->attribute_changes->toArray());
+});
+
+it('preserves mixed numeric type comparisons', function (mixed $new, mixed $old) {
+    $this->assertSame(
+        ['attributes' => [], 'old' => []],
+        ChangeDetector::filterDirty(['value' => $new], ['value' => $old])
+    );
+})->with([
+    'integer to string' => ['3', 3],
+    'string to integer' => [3, '3'],
+    'float to string' => ['3.0', 3.0],
+]);
 
 it('can store the changes when updating a related model', function () {
     $articleClass = new class extends Article
