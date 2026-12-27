@@ -254,7 +254,7 @@ class NewsItem extends Model
 
 Changing only `name` means only the `name` attribute will be logged in the activity, and `text` will be left out.
 
-When both the old and new logged values are strings, their contents are compared exactly. For example, changing a code from `'001'` to `'01'` is logged even though both strings represent the same number.
+When both the old and new logged values are strings, their contents are compared exactly. For example, changing a code from `'001'` to `'01'` is logged even though both strings represent the same number. The same applies to strings inside JSON attributes.
 
 ## Logging directly related model attributes
 
