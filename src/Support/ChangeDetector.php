@@ -2,11 +2,14 @@
 
 namespace Spatie\Activitylog\Support;
 
+use ArrayObject;
 use Carbon\CarbonInterval;
 use DateInterval;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use stdClass;
 
 class ChangeDetector
 {
@@ -90,6 +93,21 @@ class ChangeDetector
 
         if (is_string($new) && is_string($old)) {
             return strcmp($new, $old);
+        }
+
+        // Compare the contents of `collection`, `AsArrayObject` and `object` casts.
+        if (($new instanceof Collection || $new instanceof ArrayObject || $new instanceof stdClass) && $old instanceof $new) {
+            return static::compareValues(collect($new)->all(), collect($old)->all());
+        }
+
+        if (is_array($new) && is_array($old)) {
+            $isEqual = count($new) === count($old) && array_all(
+                $new,
+                fn (mixed $value, int|string $key): bool => array_key_exists($key, $old)
+                    && static::compareValues($value, $old[$key]) === 0
+            );
+
+            return $isEqual ? 0 : 1;
         }
 
         return $new <=> $old;

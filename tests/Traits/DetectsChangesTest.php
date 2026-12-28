@@ -2,6 +2,7 @@
 
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
+use Illuminate\Database\Eloquent\Casts\AsArrayObject;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Models\Activity;
@@ -308,6 +309,43 @@ it('can store changes between different numeric strings', function (string $old,
     'exponent notation' => ['1e2', '100'],
 ]);
 
+it('can store changes between loosely equal values inside json attributes', function (string $cast, ?string $old, string $new) {
+    $articleClass = new class extends Article
+    {
+        use LogsActivity;
+
+        public static string $jsonCast = 'array';
+
+        protected function casts(): array
+        {
+            return ['json' => self::$jsonCast];
+        }
+
+        public function getActivitylogOptions(): LogOptions
+        {
+            return LogOptions::defaults()
+                ->logOnly(['json'])
+                ->logOnlyDirty();
+        }
+    };
+
+    $articleClass::$jsonCast = $cast;
+
+    $article = $articleClass::create(['json' => ['address' => ['zip' => $old]]]);
+    $article->update(['json' => ['address' => ['zip' => $new]]]);
+
+    $this->assertSame([
+        'attributes' => ['json' => ['address' => ['zip' => $new]]],
+        'old' => ['json' => ['address' => ['zip' => $old]]],
+    ], $this->getLastActivity()->attribute_changes->toArray());
+})->with([
+    'array' => ['array', '01234', '1234'],
+    'null to empty string' => ['array', null, ''],
+    'collection' => ['collection', '01234', '1234'],
+    'array object' => [AsArrayObject::class, '01234', '1234'],
+    'object' => ['object', '01234', '1234'],
+]);
+
 it('does not log numeric values returned as strings by the database', function () {
     $article = createDirtyArticle();
     $article->update(['name' => 3, 'text' => 'before']);
@@ -333,6 +371,7 @@ it('preserves mixed numeric type comparisons', function (mixed $new, mixed $old)
     'integer to string' => ['3', 3],
     'string to integer' => [3, '3'],
     'float to string' => ['3.0', 3.0],
+    'array with another key order' => [['a' => 1, 'b' => '3'], ['b' => 3, 'a' => 1]],
 ]);
 
 it('can store the changes when updating a related model', function () {
