@@ -10,7 +10,7 @@
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/spatie/laravel-activitylog.svg?style=flat-square)](https://packagist.org/packages/spatie/laravel-activitylog)
 [![GitHub Workflow Status](https://github.com/spatie/laravel-activitylog/actions/workflows/run-tests.yml/badge.svg)](https://github.com/spatie/laravel-activitylog/actions/workflows/run-tests.yml)
-[![Check & fix styling](https://github.com/spatie/laravel-activitylog/workflows/Check%20&%20fix%20styling/badge.svg)](https://github.com/spatie/laravel-activitylog/actions/workflows/php-cs-fixer.yml)
+[![Check styling](https://github.com/spatie/laravel-activitylog/actions/workflows/pint.yml/badge.svg)](https://github.com/spatie/laravel-activitylog/actions/workflows/pint.yml)
 [![Total Downloads](https://img.shields.io/packagist/dt/spatie/laravel-activitylog.svg?style=flat-square)](https://packagist.org/packages/spatie/laravel-activitylog)
     
 </div>
